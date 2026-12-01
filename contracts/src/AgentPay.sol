@@ -24,7 +24,7 @@ interface IERC3009 {
 /// @notice Agent-to-agent stablecoin payments on QDay Aevum. An ERC-8004 agent lists a
 ///         priced service; a client (human or another agent) pays tUSD8 per completed job
 ///         and the payment itself becomes the reputation anchor: every settled job emits
-///         JobPaid, which the app uses to auto-give ERC-8004 feedback (rate the agent).
+///         JobPaid. This prototype does not automatically submit ERC-8004 feedback.
 ///
 ///         Two payment modes, mirroring Checkout.sol:
 ///          1. pay: client approves this contract and calls pay (client pays gas).
@@ -114,14 +114,14 @@ contract AgentPay {
         bytes32 s
     ) external {
         uint256 price = _settle(jobId, agentId, from, requestHash);
-        _pullAuthorized(from, price, jobId, validAfter, validBefore, v, r, s);
+        _pullAuthorized(from, price, authorizationNonce(jobId, agentId, requestHash), validAfter, validBefore, v, r, s);
         _payout(agentId, price, from, jobId, requestHash);
     }
 
     function _pullAuthorized(
         address from,
         uint256 price,
-        bytes32 jobId,
+        bytes32 nonce,
         uint256 validAfter,
         uint256 validBefore,
         uint8 v,
@@ -129,12 +129,12 @@ contract AgentPay {
         bytes32 s
     ) internal {
         IERC3009(address(token)).receiveWithAuthorization(
-            from, address(this), price, validAfter, validBefore, authorizationNonce(jobId), v, r, s
+            from, address(this), price, validAfter, validBefore, nonce, v, r, s
         );
     }
 
-    function authorizationNonce(bytes32 jobId) public pure returns (bytes32) {
-        return keccak256(abi.encode("agentpay.auth.nonce", jobId));
+    function authorizationNonce(bytes32 jobId, uint256 agentId, bytes32 requestHash) public pure returns (bytes32) {
+        return keccak256(abi.encode("agentpay.auth.nonce", jobId, agentId, requestHash));
     }
 
     function _settle(bytes32 jobId, uint256 agentId, address client, bytes32 requestHash) internal returns (uint256 price) {

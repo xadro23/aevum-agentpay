@@ -1,0 +1,3 @@
+export function quote(amount, cap) { amount=BigInt(amount);cap=BigInt(cap);if(amount<=0n)throw Error('Offer amount must be positive');if(amount>cap)throw Error('Spend cap exceeded');const fee=amount*50n/10000n;return {amount,fee,payout:amount-fee}; }
+export function requireTestnet(chain) { if(![44005n,440050n].includes(BigInt(chain)))throw Error('Only Aevum testnet or isolated local fork is permitted'); }
+export function validateAuthorization(a,now) {if(!a.from||/^0x0{40}$/i.test(a.from))throw Error('Invalid payer');if(Number(a.validBefore)<=now)throw Error('Authorization expired');if(Number(a.validAfter)>=now)throw Error('Authorization not active');if(Number(a.validBefore)-Number(a.validAfter)>3601)throw Error('Maximum authorization window is one hour');}

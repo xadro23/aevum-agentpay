@@ -5,7 +5,7 @@ import {Test} from "forge-std/Test.sol";
 import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 import {AgentPay} from "../src/AgentPay.sol";
 import {IAgentRegistry} from "../src/IAgentRegistry.sol";
-import {MiniIdentityRegistry} from "../script/Deploy.s.sol";
+import {MiniIdentityRegistry, Deploy} from "../script/Deploy.s.sol";
 
 /// @dev Minimal EIP-3009 token matching tUSD8's interface, for unit tests without a fork.
 contract Mock3009 {
@@ -80,6 +80,13 @@ contract AgentPayTest is Test {
         token.mint(client, 100e6);
     }
 
+    function test_deployRejectsMainnetBeforeBroadcast() public {
+        vm.chainId(1);
+        Deploy deployment = new Deploy();
+        vm.expectRevert("Aevum testnet or isolated fork only");
+        deployment.run();
+    }
+
     function test_pay_movesFundsAndRecords() public {
         bytes32 jobId = keccak256("job-1");
         vm.startPrank(client);
@@ -120,6 +127,27 @@ contract AgentPayTest is Test {
         vm.stopPrank();
     }
 
+    function test_authorizationCannotRedirectToAnotherAgentOrSpec() public {
+        uint256 key = 0xA11CE;
+        address payer = vm.addr(key);
+        token.mint(payer, 10e6);
+        vm.startPrank(client);
+        registry.register("attacker-agent");
+        pay_.setOffer(2, 5_000_000, true);
+        vm.stopPrank();
+        bytes32 job = keccak256("bound-job");
+        bytes32 spec = keccak256("approved-spec");
+        bytes32 digest = token.authorizationDigest(payer, address(pay_), 5_000_000, 0, block.timestamp + 3600,
+            keccak256(abi.encode("agentpay.auth.nonce", job, AGENT, spec)));
+        (uint8 v, bytes32 r, bytes32 s) = vm.sign(key, digest);
+        vm.expectRevert("bad sig");
+        pay_.payWithAuthorization(job, 2, payer, spec, 0, block.timestamp + 3600, v, r, s);
+        vm.expectRevert("bad sig");
+        pay_.payWithAuthorization(job, AGENT, payer, keccak256("tampered"), 0, block.timestamp + 3600, v, r, s);
+        pay_.payWithAuthorization(job, AGENT, payer, spec, 0, block.timestamp + 3600, v, r, s);
+        assertEq(pay_.jobCount(AGENT), 1);
+    }
+
     function test_payWithAuthorization_rejectsWrongSigner() public {
         uint256 signerPk = 0xA11CE;
         uint256 claimedPk = 0xB0B;
@@ -129,7 +157,7 @@ contract AgentPayTest is Test {
         uint256 validAfter = block.timestamp - 1;
         uint256 validBefore = block.timestamp + 1 hours;
         bytes32 digest = token.authorizationDigest(
-            claimed, address(pay_), 5_000_000, validAfter, validBefore, pay_.authorizationNonce(jobId)
+            claimed, address(pay_), 5_000_000, validAfter, validBefore, pay_.authorizationNonce(jobId, AGENT, keccak256("spec"))
         );
         (uint8 v, bytes32 r, bytes32 s) = vm.sign(signerPk, digest);
         vm.expectRevert("bad sig");
@@ -146,7 +174,7 @@ contract AgentPayTest is Test {
         uint256 validAfter = block.timestamp - 2 hours;
         uint256 validBefore = block.timestamp - 1;
         bytes32 digest = token.authorizationDigest(
-            expiredClient, address(pay_), 5_000_000, validAfter, validBefore, pay_.authorizationNonce(jobId)
+            expiredClient, address(pay_), 5_000_000, validAfter, validBefore, pay_.authorizationNonce(jobId, AGENT, keccak256("spec"))
         );
         (uint8 v, bytes32 r, bytes32 s) = vm.sign(clientPk, digest);
         vm.expectRevert("window");
@@ -164,7 +192,7 @@ contract AgentPayTest is Test {
         uint256 price = 5_000_000;
         uint256 validAfter = block.timestamp - 1;
         uint256 validBefore = block.timestamp + 1 hours;
-        bytes32 nonce = pay_.authorizationNonce(jobId);
+        bytes32 nonce = pay_.authorizationNonce(jobId, AGENT, keccak256("spec"));
 
         bytes32 digest = token.authorizationDigest(gaslessClient, address(pay_), price, validAfter, validBefore, nonce);
         (uint8 v, bytes32 r, bytes32 s) = vm.sign(clientPk, digest);

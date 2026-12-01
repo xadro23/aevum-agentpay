@@ -3,3 +3,6 @@ contracts/cache/
 web/node_modules/
 *.log
 .env
+node_modules/
+artifacts/*.webm
+artifacts/*.mp4

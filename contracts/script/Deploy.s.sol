@@ -17,10 +17,10 @@ contract MiniIdentityRegistry {
 
     event Registered(uint256 indexed agentId, string agentURI, address indexed owner);
 
-    function register(string calldata agentURI) external returns (uint256 agentId) {
+    function register(string calldata uri) external returns (uint256 agentId) {
         agentId = nextId++;
-        agents[agentId] = Agent(msg.sender, agentURI, msg.sender);
-        emit Registered(agentId, agentURI, msg.sender);
+        agents[agentId] = Agent(msg.sender, uri, msg.sender);
+        emit Registered(agentId, uri, msg.sender);
     }
     function ownerOf(uint256 agentId) external view returns (address) { return agents[agentId].owner; }
     function getAgentWallet(uint256 agentId) external view returns (address) { return agents[agentId].wallet; }
@@ -34,6 +34,7 @@ contract Deploy is Script {
     string constant ANVIL_MNEMONIC = "test test test test test test test test test test test junk";
 
     function run() external returns (AgentPay agentPay, address token, address registry) {
+        require(block.chainid == 44005 || block.chainid == FORK_CHAIN, "Aevum testnet or isolated fork only");
         vm.startBroadcast();
         (, address deployer,) = vm.readCallers();
         address treasury = vm.envOr("TREASURY", deployer);

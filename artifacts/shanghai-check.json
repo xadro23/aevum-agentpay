@@ -1,0 +1,14 @@
+[
+  {
+    "contract": "AgentPay.sol/AgentPay",
+    "runtimeBytes": 3056,
+    "instructions": 1963,
+    "shanghaiCheck": "PASS (metadata stripped, PUSH data skipped)"
+  },
+  {
+    "contract": "Deploy.s.sol/MiniIdentityRegistry",
+    "runtimeBytes": 1700,
+    "instructions": 1225,
+    "shanghaiCheck": "PASS (metadata stripped, PUSH data skipped)"
+  }
+]

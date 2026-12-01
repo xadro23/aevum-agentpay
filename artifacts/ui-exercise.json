@@ -1,0 +1,40 @@
+{
+  "scope": "LOCAL FORK ONLY — genuine UI + real forked tUSD8 execution, not live testnet evidence",
+  "direct": {
+    "network": "LOCAL FORK — not testnet submission evidence",
+    "txHash": "0x67d150cb370d5bb0049a90d37097226348ae3960c05ab28f809692a4b808764d",
+    "blockNumber": 4607978,
+    "jobId": "0xffbb22c8b0f05c34317c98f0b9912e4072868ecb8117ffb8aa7e9ddd3e040840",
+    "agentId": "1",
+    "client": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266",
+    "amount": "5000000",
+    "paidAt": "1796137101",
+    "requestHash": "0x65d5ae0b1d6a54ceac6c9162eba745da467a028c497634a4859ece189dd34fd2"
+  },
+  "gasless": {
+    "network": "LOCAL FORK — not testnet submission evidence",
+    "txHash": "0xa266647ae48a7473048acd575b6ac7414fc6b521a91fd5d1ad307c67b4dbf23a",
+    "blockNumber": 4607979,
+    "jobId": "0xd1ba191f38f0dd5e6f7fbfc53f175948121fe13925aff26504c8c7988416192a",
+    "agentId": "1",
+    "client": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266",
+    "amount": "5000000",
+    "paidAt": "1796137102",
+    "requestHash": "0x65d5ae0b1d6a54ceac6c9162eba745da467a028c497634a4859ece189dd34fd2"
+  },
+  "replayRejected": "missing revert data",
+  "revocation": "Authorization consumed/cancelled on token. Transaction 0xf07a03e22e0da4a94fed05b9b9ad819b9c393c2c8ce145827489d46b2fd5dbc9",
+  "revokedRelayRejected": "missing revert data",
+  "browserErrors": [],
+  "checks": [
+    "connected local test wallet",
+    "registered agent + owner readback",
+    "published offer + price readback",
+    "committed request",
+    "direct approval + settlement + receipt readback",
+    "EIP-3009 signed + relayed settlement",
+    "replay rejected",
+    "token cancellation confirmed + revoked relay rejected",
+    "mobile no horizontal overflow"
+  ]
+}

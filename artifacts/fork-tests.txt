@@ -1,0 +1,24 @@
+No files changed, compilation skipped
+
+Ran 9 tests for test/AgentPay.t.sol:AgentPayTest
+[PASS] test_authorizationCannotRedirectToAnotherAgentOrSpec() (gas: 848799)
+[PASS] test_deployRejectsMainnetBeforeBroadcast() (gas: 1658363)
+[PASS] test_inactiveOfferRejectsPayment() (gas: 122908)
+[PASS] test_payWithAuthorization_gasless() (gas: 392068)
+[PASS] test_payWithAuthorization_rejectsExpiredAuthorization() (gas: 226448)
+[PASS] test_payWithAuthorization_rejectsWrongSigner() (gas: 232226)
+[PASS] test_pay_movesFundsAndRecords() (gas: 386635)
+[PASS] test_pay_revertsOnSecondPayment() (gas: 353621)
+[PASS] test_setOffer_onlyAgentOwner() (gas: 38737)
+Suite result: ok. 9 passed; 0 failed; 0 skipped; finished in 3.15s (406.75ms CPU time)
+
+Ran 6 tests for test/Fork.t.sol:ForkTest
+[PASS] test_fork_realTokenCancellationRejectsRelay() (gas: 311574)
+[PASS] test_fork_realTokenDirectSettlementAndReplay() (gas: 425331)
+[PASS] test_fork_realTokenExpiredRejectsAndRollsBackJob() (gas: 223697)
+[PASS] test_fork_realTokenGaslessAndReplay() (gas: 438870)
+[PASS] test_fork_realTokenWrongSignerRejects() (gas: 213252)
+[PASS] test_fork_tokenMetadata() (gas: 32975)
+Suite result: ok. 6 passed; 0 failed; 0 skipped; finished in 3.92s (1.70s CPU time)
+
+Ran 2 test suites in 3.93s (7.08s CPU time): 15 tests passed, 0 failed, 0 skipped (15 total tests)

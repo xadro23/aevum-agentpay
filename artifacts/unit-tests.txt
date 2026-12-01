@@ -1,0 +1,19 @@
+No files changed, compilation skipped
+
+Ran 1 test for test/Fork.t.sol:ForkTest
+[SKIP: skipped: RPC fork required; use --fork-url https://rpc-test.qday.info] setUp() (gas: 0)
+Suite result: ok. 0 passed; 0 failed; 1 skipped; finished in 315.12µs (0.00ns CPU time)
+
+Ran 9 tests for test/AgentPay.t.sol:AgentPayTest
+[PASS] test_authorizationCannotRedirectToAnotherAgentOrSpec() (gas: 848655)
+[PASS] test_deployRejectsMainnetBeforeBroadcast() (gas: 1658363)
+[PASS] test_inactiveOfferRejectsPayment() (gas: 122908)
+[PASS] test_payWithAuthorization_gasless() (gas: 391996)
+[PASS] test_payWithAuthorization_rejectsExpiredAuthorization() (gas: 226448)
+[PASS] test_payWithAuthorization_rejectsWrongSigner() (gas: 232166)
+[PASS] test_pay_movesFundsAndRecords() (gas: 386635)
+[PASS] test_pay_revertsOnSecondPayment() (gas: 353621)
+[PASS] test_setOffer_onlyAgentOwner() (gas: 38737)
+Suite result: ok. 9 passed; 0 failed; 0 skipped; finished in 4.84ms (5.74ms CPU time)
+
+Ran 2 test suites in 6.08ms (5.16ms CPU time): 9 tests passed, 0 failed, 1 skipped (10 total tests)
