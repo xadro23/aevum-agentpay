@@ -1,0 +1,18 @@
+{
+  "url": "https://xadro23.github.io/aevum-agentpay/",
+  "demo": "https://xadro23.github.io/aevum-agentpay/demo.html",
+  "video": "https://xadro23.github.io/aevum-agentpay/aevumpay-live-demo.mp4",
+  "publishedCommit": "c1dd8135e3fa691cb06090e4e0dfba9458946bda",
+  "actionsRun": "https://github.com/xadro23/aevum-agentpay/actions/runs/46686937800",
+  "actionsConclusion": "success",
+  "demoHttpStatus": 200,
+  "videoHttpStatus": 200,
+  "videoBytes": 1365048,
+  "videoDurationSeconds": 49.52,
+  "publicHeadlessChecks": [
+    "live default address",
+    "live offer and owner readback",
+    "write disabled without wallet",
+    "fork has no live address default"
+  ]
+}

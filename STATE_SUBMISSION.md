@@ -22,7 +22,7 @@ Updated 1 December 2026. **Live testnet deployment and real UI demo complete; Do
 - Live video/receipt page: https://xadro23.github.io/aevum-agentpay/demo.html
 - Exact transactions: `TXS.md`; machine manifests `artifacts/live-deployment.json`, `artifacts/live-ui-exercise.json`, `artifacts/live-verification.json`.
 - Video: `artifacts/aevumpay-live-demo.mp4` (actual live UI, about 50 seconds). Old `aevumpay-local-demo.mp4` remains LOCAL FORK ONLY.
-- GitHub Pages is configured for main `/docs`; publication is checked separately after pushing.
+- GitHub Pages main `/docs` successfully built commit `c1dd8135e3fa691cb06090e4e0dfba9458946bda` (Actions run 46686937800). Public control room passed an independent headless live-offer/default-address check; demo page and MP4 returned HTTP 200. The initial build before `/docs` existed failed, then the committed site built successfully.
 - Tests re-run: 15 Solidity (9 unit + 6 real-token RPC fork), 3 browser policy tests; npm build and Shanghai opcode check pass.
 
 ## Submission — parent ownership
