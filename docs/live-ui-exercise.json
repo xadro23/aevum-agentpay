@@ -1,0 +1,109 @@
+{
+  "scope": "AEVUM LIVE TESTNET — actual UI execution on chain 44005",
+  "chainId": 44005,
+  "contract": "0xB5013fF84e0Bc8516C88Ef0f16E6Bf268336ddAA",
+  "registry": "0xB88B08b3B5F4F8A329bFF7675Bc4e691D7553d9c",
+  "buyer": "0x183471Dc171bdF8cd582c0F620CC16CD943E8892",
+  "agentOwnerAndRelayer": "0xD8612a7a1b3820300Bd02b24FA206F7ed4778442",
+  "transactions": [
+    {
+      "action": "fund dedicated testnet relay 0.005 tQDAY",
+      "hash": "0xcd30944b2dcdf3ddd0381986b64cf8fc7c1944c974f88723a7801c306a8784d5",
+      "from": "0x183471Dc171bdF8cd582c0F620CC16CD943E8892",
+      "to": "0xD8612a7a1b3820300Bd02b24FA206F7ed4778442",
+      "status": 1,
+      "blockNumber": 4612470
+    },
+    {
+      "action": "UI register",
+      "hash": "0x68872cfc6424517819ba40d36f5aa845b8e6f7bcc96bb3d01a97d8390cadedcf",
+      "from": "0xD8612a7a1b3820300Bd02b24FA206F7ed4778442",
+      "to": "0xB88B08b3B5F4F8A329bFF7675Bc4e691D7553d9c",
+      "status": 1,
+      "blockNumber": 4612478
+    },
+    {
+      "action": "UI setOffer",
+      "hash": "0xd01c35c9b44744f9d8102e283c307f5f34dff7c4d454f1defa9bb4551b39fecd",
+      "from": "0xD8612a7a1b3820300Bd02b24FA206F7ed4778442",
+      "to": "0xB5013fF84e0Bc8516C88Ef0f16E6Bf268336ddAA",
+      "status": 1,
+      "blockNumber": 4612484
+    },
+    {
+      "action": "UI approve",
+      "hash": "0x4c1a7316c76cbbe4bb99f9d29d1c4b4b3503857d01a010ed2db2a48ce9adad43",
+      "from": "0x183471Dc171bdF8cd582c0F620CC16CD943E8892",
+      "to": "0x456569838f1d43009A91ebA4263147Afd7233483",
+      "status": 1,
+      "blockNumber": 4612492
+    },
+    {
+      "action": "UI pay",
+      "hash": "0x19d752d5402ecbdcb60bb92646b2659b09d6d9f20d6473111898643b6ed41299",
+      "from": "0x183471Dc171bdF8cd582c0F620CC16CD943E8892",
+      "to": "0xB5013fF84e0Bc8516C88Ef0f16E6Bf268336ddAA",
+      "status": 1,
+      "blockNumber": 4612497
+    },
+    {
+      "action": "UI payWithAuthorization",
+      "hash": "0x04173c7f306d85769d7dd9e4ef60cc170245400d09e7623e767da6e322e99382",
+      "from": "0xD8612a7a1b3820300Bd02b24FA206F7ed4778442",
+      "to": "0xB5013fF84e0Bc8516C88Ef0f16E6Bf268336ddAA",
+      "status": 1,
+      "blockNumber": 4612506
+    },
+    {
+      "action": "UI cancelAuthorization",
+      "hash": "0x44023580497a24ce7ec20d0e08733eff16bfea7d46294320df455ce59eaad9a7",
+      "from": "0x183471Dc171bdF8cd582c0F620CC16CD943E8892",
+      "to": "0x456569838f1d43009A91ebA4263147Afd7233483",
+      "status": 1,
+      "blockNumber": 4612515
+    }
+  ],
+  "checks": [
+    "live registry owner and payout wallet readback",
+    "live offer 100000 base units",
+    "direct exact approval and settlement",
+    "EIP-3009 buyer signature, distinct relay transaction",
+    "both live jobs and receipt status readback",
+    "replay rejected without spending gas",
+    "real token cancellation confirmed",
+    "cancelled authorization rejected without spending gas",
+    "agent received 199000 base units across two payments",
+    "mobile no horizontal overflow"
+  ],
+  "agentId": "1",
+  "direct": {
+    "network": "AEVUM TESTNET",
+    "txHash": "0x19d752d5402ecbdcb60bb92646b2659b09d6d9f20d6473111898643b6ed41299",
+    "blockNumber": 4612497,
+    "jobId": "0x78e584dd5c6868b1533ecf1945eb590e36856c8ebb11ae57d31d023a282bb332",
+    "agentId": "1",
+    "client": "0x183471Dc171bdF8cd582c0F620CC16CD943E8892",
+    "amount": "100000",
+    "paidAt": "1796140717",
+    "requestHash": "0x2934607c14aa44fc26bcfb62de30b5989d39b218fd7a98fb0e7e9072f51c4f29"
+  },
+  "gasless": {
+    "network": "AEVUM TESTNET",
+    "txHash": "0x04173c7f306d85769d7dd9e4ef60cc170245400d09e7623e767da6e322e99382",
+    "blockNumber": 4612506,
+    "jobId": "0x948edfbdda2546d8745595c0984d6078d6dcab5b7f7417fa58f73dcdf5eb8359",
+    "agentId": "1",
+    "client": "0x183471Dc171bdF8cd582c0F620CC16CD943E8892",
+    "amount": "100000",
+    "paidAt": "1796140726",
+    "requestHash": "0x2934607c14aa44fc26bcfb62de30b5989d39b218fd7a98fb0e7e9072f51c4f29"
+  },
+  "replayRejected": "missing revert data",
+  "cancellation": "Authorization consumed/cancelled on token. Transaction 0x44023580497a24ce7ec20d0e08733eff16bfea7d46294320df455ce59eaad9a7",
+  "revokedRelayRejected": "missing revert data",
+  "balances": {
+    "buyerTUSD8": "4801000",
+    "agentTUSD8": "199000"
+  },
+  "browserErrors": []
+}

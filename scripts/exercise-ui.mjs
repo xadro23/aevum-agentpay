@@ -15,6 +15,7 @@ const page=await context.newPage();const errors=[];page.on('pageerror',e=>errors
 await page.goto('http://127.0.0.1:8815/?network=fork&contract='+deployment.contract);
 await page.waitForFunction(()=>document.querySelector('#network').textContent.includes('440050'));
 assert.equal(await page.locator('#pay').isDisabled(),true);
+await page.locator('#price').fill('5000000');await page.locator('#cap').fill('5'); // Explicit local-only fixture; live default is 0.1 tUSD8.
 await page.locator('#connect').click();await page.waitForFunction(()=>!document.querySelector('#register').disabled);
 await page.locator('#register').click();await page.waitForFunction(()=>document.querySelector('#tx').textContent.includes('Agent registered'),{timeout:30000});
 await page.locator('#offer').click();await page.waitForFunction(()=>document.querySelector('#tx').textContent.includes('Offer confirmed'),{timeout:30000});

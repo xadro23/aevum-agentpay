@@ -1,0 +1,32 @@
+{
+  "scope": "AEVUM LIVE TESTNET",
+  "chainId": 44005,
+  "rpc": "https://rpc-test.qday.info",
+  "deployer": "0x183471Dc171bdF8cd582c0F620CC16CD943E8892",
+  "token": "0x456569838f1d43009A91ebA4263147Afd7233483",
+  "sourceCommit": "9a497296aa29582b0b5fe75f1dace609f61bf54a",
+  "transactions": [
+    {
+      "action": "deploy registry",
+      "hash": "0x9e22f7026a5acf343610db119a978d7792ec36c441092d19d81048f8b6a5e028",
+      "status": 1,
+      "blockNumber": 4612396,
+      "address": "0xB88B08b3B5F4F8A329bFF7675Bc4e691D7553d9c",
+      "codeHash": "0x51a2a2760cc41c73379453c67dc477c97fc4449531865715a26bf5a0a21b4a5a"
+    },
+    {
+      "action": "deploy contract",
+      "hash": "0xf3de33582fb3243718df117e9e30212554643f5ad2273cf85e12d14d646f7732",
+      "status": 1,
+      "blockNumber": 4612400,
+      "address": "0xB5013fF84e0Bc8516C88Ef0f16E6Bf268336ddAA",
+      "codeHash": "0x0acdb1485bd6a5648ae063a1754e1466c223928d39b66b7fd466ced99ee113fe"
+    }
+  ],
+  "registry": "0xB88B08b3B5F4F8A329bFF7675Bc4e691D7553d9c",
+  "contract": "0xB5013fF84e0Bc8516C88Ef0f16E6Bf268336ddAA",
+  "treasury": "0x183471Dc171bdF8cd582c0F620CC16CD943E8892",
+  "registryAdmin": "No admin/owner role; each registered agent has its own owner",
+  "appAdmin": "No owner/admin mutation role",
+  "sourceVerification": "Both contracts: Pass - Verified; explorer API is_verified true (1 December 2026)"
+}

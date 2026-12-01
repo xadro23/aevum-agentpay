@@ -1,0 +1,7 @@
+{
+  "scope": "final deployed-default UI read-only check",
+  "liveDefaultCorrect": true,
+  "liveOfferReadback": true,
+  "writeControlsDisabledWithoutWallet": true,
+  "localModeDoesNotInheritLiveAddress": true
+}

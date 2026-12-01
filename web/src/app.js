@@ -9,7 +9,7 @@ const $=id=>document.getElementById(id); const set=(id,text,cls='')=>{ $(id).tex
 const params=new URLSearchParams(location.search);const local=params.get('network')==='fork';const rpc=local?'http://127.0.0.1:8555':'https://rpc-test.qday.info';
 const read=new JsonRpcProvider(rpc);let browser, signer,account,job=null;
 document.querySelector('.pill').textContent=local?'LOCAL FORK ONLY · chain 440050':'Aevum testnet · chain 44005';
-$('address').value=params.get('contract')||'';
+$('address').value=params.get('contract')||(local?'':'0xB5013fF84e0Bc8516C88Ef0f16E6Bf268336ddAA');
 function address(){return getAddress($('address').value.trim());}
 function contract(runner=read){return new Contract(address(),ABI,runner);}
 async function write(){if(!signer)throw Error('Connect a testnet wallet first');requireTestnet((await browser.getNetwork()).chainId);if((await browser.getNetwork()).chainId!==(await read.getNetwork()).chainId)throw Error('Wallet and selected network differ');if(await read.getCode(address())==='0x')throw Error('AgentPay address has no bytecode');if((await contract().token()).toLowerCase()!==TOKEN.toLowerCase())throw Error('Unexpected token; refusing payment');return contract(signer);}

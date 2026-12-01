@@ -1,45 +1,38 @@
-# AevumPay — verified submission state
+# AevumPay — live deployment / submission state
 
-Updated 1 December 2026 after parent verification.
+Updated 1 December 2026. **Live testnet deployment and real UI demo complete; DoraHacks submission is the parent operator’s separate task.**
 
-## Current status
+## Verified live result
 
-**Built and locally exercised; not deployed to Aevum testnet; not submitted to DoraHacks.** No live testnet contract address, live payment hash, or event-submission receipt exists. Local fork payment hashes must never be presented as live testnet evidence.
+- Network: Aevum testnet **44005**, https://rpc-test.qday.info. No mainnet use.
+- Existing funded burner/buyer/treasury: `0x183471Dc171bdF8cd582c0F620CC16CD943E8892`.
+- AgentPay: `0xB5013fF84e0Bc8516C88Ef0f16E6Bf268336ddAA`.
+- Minimal registry: `0xB88B08b3B5F4F8A329bFF7675Bc4e691D7553d9c`.
+- Dedicated agent owner/payout wallet/relayer: `0xD8612a7a1b3820300Bd02b24FA206F7ed4778442`; agent ID **1**, offer **100000 base units (0.1 tUSD8)**.
+- Deployed contract source commit: `9a497296aa29582b0b5fe75f1dace609f61bf54a`; no Solidity changes in deployment publication.
+- Both compiled runtime bytecodes match on-chain code (AgentPay immutable locations masked, immutable values separately checked). Registry agent owner/wallet, AgentPay token/registry/treasury, payment jobs, chain IDs and successful receipt statuses re-read over live RPC.
+- Both contracts **explorer source verified**: forge `Pass - Verified` plus explorer API `is_verified: true`; compiler 0.8.24, Shanghai, optimizer enabled. The previous starter warning did not block verification.
+- Actual UI exercise: registration, offer, exact approval/direct 0.1 tUSD8, EIP-3009 buyer signature and distinct-account relay 0.1 tUSD8, replay rejection, token cancellation and cancelled authorization rejection. Invalid payments rejected at gas estimation; no failed test transaction deliberately broadcast.
+- Real remaining buyer tUSD8 after exercise: **4.801**; agent received **0.199**, protocol fee total **0.001** returned to burner treasury. Relay was funded only **0.005 test tQDAY**.
+- Browser signer uses a bounded Playwright Node binding; mnemonic/private key never enters page JavaScript, screenshots, video or repo. No signer HTTP listener was opened. Existing signer environment variable did not match the burner and was not used.
 
-## Completed
+## Evidence / hosting
 
-- Custom responsive control room: agent registration, owner offer creation/readback, random job and request commitments, exact-amount direct approval/payment, capped/expiring signed EIP-3009 payments, separate-account relay, token cancellation and receipt readback.
-- Authorization nonce binds job ID, agent ID and request hash, with a regression test for substitution.
-- Deployment script rejects networks other than Aevum testnet 44005 and isolated fork 440050 before broadcasting.
-- Parent verification: `npm test` 3/3; `npm run build` pass; `npm audit --audit-level=high` 0 reported vulnerabilities; `forge test --root contracts --fork-url https://rpc-test.qday.info -vv` 15/15 (9 unit + 6 real-token fork); Shanghai checks pass for AgentPay and registry.
-- `artifacts/ui-exercise.json` records genuine local-fork Playwright execution, direct/gasless payments, replay rejection, cancellation, revoked-relay rejection, mobile fit and no browser errors.
-- `artifacts/aevumpay-local-demo.mp4` is an approximately 36-second actual UI recording explicitly labeled LOCAL FORK ONLY.
-- README corrected: no canonical ERC-8004, automatic feedback, live deployment, source verification or submission claim.
+- Control room: https://xadro23.github.io/aevum-agentpay/
+- Live video/receipt page: https://xadro23.github.io/aevum-agentpay/demo.html
+- Exact transactions: `TXS.md`; machine manifests `artifacts/live-deployment.json`, `artifacts/live-ui-exercise.json`, `artifacts/live-verification.json`.
+- Video: `artifacts/aevumpay-live-demo.mp4` (actual live UI, about 50 seconds). Old `aevumpay-local-demo.mp4` remains LOCAL FORK ONLY.
+- GitHub Pages is configured for main `/docs`; publication is checked separately after pushing.
+- Tests re-run: 15 Solidity (9 unit + 6 real-token RPC fork), 3 browser policy tests; npm build and Shanghai opcode check pass.
 
-## Deployment gate
-
-Public test wallet: `0x183471Dc171bdF8cd582c0F620CC16CD943E8892`.
-Last verification: 0 tQDAY; official web relay `eligible:false` (`artifacts/faucet-eligibility.json`).
-
-Official alternative, documented in `qday-io/aevum-starter-kit` README: join `https://discord.gg/bYPhjmrSfK`, react in #verify, run `/faucet 0x183471Dc171bdF8cd582c0F620CC16CD943E8892` for 1 tQDAY + 5 tUSD8. No Ethereum mainnet funding is required. Parent opened the official invite in existing Brave; it shows Create Account rather than an authenticated Discord session. Do not invent credentials, identity, age, or a Discord account to clear this gate. No mainnet funds were used.
-
-## Submission and duplicate prevention
-
-Parent inspected registered user's live QDay event page and Build selector on 1 December: Submit Build visible; existing Builds TavernLedger, MeowGuard, Release Gate Minion, G2 Crypto Glance, RWA Terminal, xion. AevumPay was absent. No Build or submission was created by this work. Recheck before creating exactly one matching Build; never duplicate an existing project.
+## Submission — parent ownership
 
 Event: https://dorahacks.io/hackathon/qday/detail
-Deadline verified in live event: 11 December 2026 08:00 UTC.
-Project repository: https://github.com/xadro23/aevum-agentpay
+Deadline: 11 December 2026 08:00 UTC.
+Repository: https://github.com/xadro23/aevum-agentpay
 
-## Remaining acceptance criteria
+Parent owns authenticated Brave/DoraHacks. Prior selector lacked AevumPay; recheck before creating exactly one Build and associating it with QDay. This code worker did not create a Build or submit the entry. Do not claim submission until parent reads back the actual Build/event association.
 
-1. Get official free testnet gas/tUSD8 via an authenticated participant Discord account.
-2. Deploy prototype registry and AgentPay on chain 44005 using a dedicated test signer without exposing keys.
-3. Capture real testnet registration, offer and direct/gasless payment receipts; verify code and state over RPC.
-4. Attempt explorer source verification. Official starter currently says verifier unavailable; if still unavailable disclose and publish exact source commit/addresses instead of claiming verified.
-5. Configure hosted interface with verified addresses and record a truthful live-testnet demo.
-6. Create/update one DoraHacks Build, attach repository/demo/contacts, submit to QDay once, then reopen event manager/listing and save exact Build/event association proof.
+## Limitations
 
-## Known limitations
-
-Client spend ceilings/expiry policies are not on-chain delegated budgets. Minimal identity registry is not complete ERC-8004. Revocation must confirm before payment executes. Payment receipt does not prove off-chain service completion. Prototype is not audited.
+Minimal registry is not canonical/full ERC-8004. Client ceilings are UI checks, not on-chain delegated budgets. Payment proves settlement, not successful service delivery. Gasless payer still relies on a gas-paying relayer. Revocation can race settlement. Testnet prototype is not production audited; no uniqueness guarantee.

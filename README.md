@@ -2,7 +2,15 @@
 
 A custom control room for agents selling services in tUSD8. A buyer commits a job specification, reads an agent-owned offer, sets a spend ceiling, and pays directly or signs an expiring EIP-3009 authorization for a separate relayer. Each confirmed receipt binds the job, agent, payer, amount, and request hash.
 
-**Status: working local-fork prototype; NOT deployed or submitted to the QDay challenge yet.** No live Aevum contract address or live payment transaction is claimed. The demonstration is explicitly labeled **LOCAL FORK ONLY**.
+**Status: deployed and exercised on Aevum LIVE TESTNET (chain 44005), with explorer-verified source for both contracts. Event submission is handled separately; not claimed here.**
+
+- Live control room: https://xadro23.github.io/aevum-agentpay/
+- Live demo video and receipts: https://xadro23.github.io/aevum-agentpay/demo.html
+- AgentPay: [`0xB5013fF84e0Bc8516C88Ef0f16E6Bf268336ddAA`](https://explorer-test.qday.info/address/0xB5013fF84e0Bc8516C88Ef0f16E6Bf268336ddAA)
+- Minimal registry: [`0xB88B08b3B5F4F8A329bFF7675Bc4e691D7553d9c`](https://explorer-test.qday.info/address/0xB88B08b3B5F4F8A329bFF7675Bc4e691D7553d9c)
+- Two actual payments of **0.1 tUSD8 each**, direct and distinct-account EIP-3009 relay, plus real cancellation. All transaction hashes: [TXS.md](TXS.md).
+- Deployed Solidity source commit: `9a497296aa29582b0b5fe75f1dace609f61bf54a`. Runtime bytecode, immutable configuration, owners, receipts and jobs checked via RPC: [`artifacts/live-verification.json`](artifacts/live-verification.json).
+- Old local recordings remain separately labeled and are not live proof.
 
 ## What is different from the starter checkout
 
@@ -46,7 +54,10 @@ Parent verification on 1 December 2026:
 - UI exercise output: [`artifacts/ui-exercise.json`](artifacts/ui-exercise.json).
 - Screenshots: `artifacts/control-room-ready.png`, `artifacts/control-room-receipts.png`, `artifacts/control-room-mobile.png`.
 - Test outputs: `artifacts/unit-tests.txt`, `artifacts/fork-tests.txt`.
-- Standard compiler input: `artifacts/AgentPay-standard-input.json` — preparation only, **not verified explorer source**.
+- Live recording: [`artifacts/aevumpay-live-demo.mp4`](artifacts/aevumpay-live-demo.mp4), approximately 50 seconds, actual headless Playwright UI actions against chain 44005.
+- Live UI report: [`artifacts/live-ui-exercise.json`](artifacts/live-ui-exercise.json); live screenshots use the `live-control-room-` prefix.
+- Source verifier/API evidence: `artifacts/live-agentpay-explorer.json`, `artifacts/live-registry-explorer.json`.
+- Standard compiler input: `artifacts/AgentPay-standard-input.json`; explorer source verification was independently confirmed for the deployed contracts.
 
 ## Run and reproduce
 
@@ -62,7 +73,7 @@ node scripts/check-shanghai.mjs
 npm run serve
 ```
 
-Open `http://127.0.0.1:8815`. It defaults to Aevum testnet read-only access; write actions require a real deployment address and an injected test wallet. Never put a private key into a URL, source file, browser form, or commit.
+Open `http://127.0.0.1:8815`. It defaults to the verified live Aevum testnet contract in read-only mode; write actions require an injected test wallet. The local fork mode never inherits the live default address. Never put a private key into a URL, source file, browser form, or commit.
 
 To reproduce the isolated local workflow:
 
@@ -86,9 +97,9 @@ The setup and exercise scripts use public Anvil development accounts **only on c
 - Isolated local fork: **440050**, `http://127.0.0.1:8555`.
 - Existing public test wallet: `0x183471Dc171bdF8cd582c0F620CC16CD943E8892`.
 
-The last checked test wallet balance was **0 tQDAY**; the web relay returned `eligible:false`. The official starter now documents a free participant faucet: join the QDay Discord, verify, and use `/faucet <address>` for test tokens. No mainnet funding was requested or used. See the official starter at `https://github.com/qday-io/aevum-starter-kit` and `STATE_SUBMISSION.md`.
+The participant funded the existing burner through the official Discord faucet (1 tQDAY + 5 tUSD8), then authorized the live demonstration. A separate dedicated agent/relay received only 0.005 test tQDAY for gas. The two live payments total 0.2 tUSD8 gross; the agent received 0.199 tUSD8 and the burner treasury received 0.001 tUSD8 in fees. No mainnet funds were used.
 
-The official starter also notes that the explorer verifier is currently unavailable; when deployment is possible, publish the exact addresses, source commit and transaction receipts and retry supported verification without claiming it succeeded.
+Although the official starter warned the verifier was unavailable, **both source-verification submissions succeeded** on 1 December 2026. `forge verify-check` returned `Pass - Verified` for both, and explorer API readback confirms `is_verified: true`, Solidity 0.8.24, Shanghai, optimizer enabled.
 
 ## Safety and known limitations
 
