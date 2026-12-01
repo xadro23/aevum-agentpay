@@ -120,6 +120,40 @@ contract AgentPayTest is Test {
         vm.stopPrank();
     }
 
+    function test_payWithAuthorization_rejectsWrongSigner() public {
+        uint256 signerPk = 0xA11CE;
+        uint256 claimedPk = 0xB0B;
+        address claimed = vm.addr(claimedPk);
+        token.mint(claimed, 10e6);
+        bytes32 jobId = keccak256("job-wrong-signer");
+        uint256 validAfter = block.timestamp - 1;
+        uint256 validBefore = block.timestamp + 1 hours;
+        bytes32 digest = token.authorizationDigest(
+            claimed, address(pay_), 5_000_000, validAfter, validBefore, pay_.authorizationNonce(jobId)
+        );
+        (uint8 v, bytes32 r, bytes32 s) = vm.sign(signerPk, digest);
+        vm.expectRevert("bad sig");
+        pay_.payWithAuthorization(jobId, AGENT, claimed, keccak256("spec"), validAfter, validBefore, v, r, s);
+        assertEq(pay_.jobCount(AGENT), 0);
+    }
+
+    function test_payWithAuthorization_rejectsExpiredAuthorization() public {
+        vm.warp(1_000_000);
+        uint256 clientPk = 0xC0FFEE;
+        address expiredClient = vm.addr(clientPk);
+        token.mint(expiredClient, 10e6);
+        bytes32 jobId = keccak256("job-expired");
+        uint256 validAfter = block.timestamp - 2 hours;
+        uint256 validBefore = block.timestamp - 1;
+        bytes32 digest = token.authorizationDigest(
+            expiredClient, address(pay_), 5_000_000, validAfter, validBefore, pay_.authorizationNonce(jobId)
+        );
+        (uint8 v, bytes32 r, bytes32 s) = vm.sign(clientPk, digest);
+        vm.expectRevert("window");
+        pay_.payWithAuthorization(jobId, AGENT, expiredClient, keccak256("spec"), validAfter, validBefore, v, r, s);
+        assertEq(pay_.jobCount(AGENT), 0);
+    }
+
     function test_payWithAuthorization_gasless() public {
         // gasless client: signs EIP-3009 off-chain, relayer (this test) submits
         uint256 clientPk = 0xA11CE;

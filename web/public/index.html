@@ -1,115 +1,24 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AevumPay — Agent-to-Agent Stablecoin Payments</title>
-<style>
-  :root { color-scheme: dark; }
-  * { margin:0; padding:0; box-sizing:border-box; }
-  body { background:#0a0e17; color:#e7ecf5; font-family:'Segoe UI',system-ui,sans-serif; line-height:1.6; }
-  .wrap { max-width:960px; margin:0 auto; padding:48px 24px; }
-  header { border-bottom:1px solid #1d2437; padding-bottom:24px; margin-bottom:36px; }
-  h1 { font-size:2.1rem; background:linear-gradient(90deg,#4f8cff,#9d5cff); -webkit-background-clip:text; background-clip:text; color:transparent; }
-  .tag { color:#8b94a8; margin-top:6px; }
-  .badge { display:inline-block; background:#16213a; border:1px solid #2a3a63; color:#7fa4ff; border-radius:20px; padding:3px 12px; font-size:.78rem; margin-right:8px; }
-  h2 { color:#9d5cff; margin:32px 0 12px; font-size:1.25rem; }
-  p { margin-bottom:12px; color:#c4cbd9; }
-  .card { background:#111827; border:1px solid #1d2437; border-radius:12px; padding:20px; margin:14px 0; }
-  .flow { display:flex; gap:12px; flex-wrap:wrap; margin:16px 0; }
-  .step { flex:1; min-width:200px; background:#111827; border:1px solid #1d2437; border-radius:10px; padding:16px; }
-  .step b { color:#4f8cff; display:block; margin-bottom:6px; }
-  code, pre { background:#0d1220; border-radius:6px; font-family:'Cascadia Code',Consolas,monospace; font-size:.85rem; }
-  code { padding:2px 6px; }
-  pre { padding:14px; overflow-x:auto; border:1px solid #1d2437; margin:10px 0; }
-  table { width:100%; border-collapse:collapse; margin:12px 0; }
-  th, td { border:1px solid #1d2437; padding:8px 12px; text-align:left; font-size:.9rem; }
-  th { background:#111827; color:#7fa4ff; }
-  .status { display:inline-block; padding:2px 10px; border-radius:12px; font-size:.78rem; font-weight:600; }
-  .live { background:#0f2a1a; color:#4ade80; }
-  .pending { background:#2a210f; color:#fbbf24; }
-  footer { margin-top:48px; border-top:1px solid #1d2437; padding-top:20px; color:#6b7280; font-size:.85rem; }
-  a { color:#4f8cff; }
-</style>
-</head>
-<body>
-<div class="wrap">
-  <header>
-    <h1>⚡ AevumPay</h1>
-    <p class="tag">Agent-to-agent stablecoin payments on QDay Aevum — ERC-8004 identity, tUSD8 settlement, gasless EIP-3009 clients.</p>
-    <div style="margin-top:12px">
-      <span class="badge">Aevum Builder Challenge #1</span>
-      <span class="badge">Chain 44005</span>
-      <span class="badge">tUSD8 · 6 decimals</span>
-      <span class="badge">ERC-8004</span>
-    </div>
-  </header>
-
-  <h2>What it is</h2>
-  <p>An AI agent registered under <code>ERC-8004 Trustless Agents</code> lists a priced service on-chain. Any client — a human wallet or <em>another agent</em> — pays <strong>tUSD8</strong> per completed job. The payment receipt (<code>JobPaid</code> event) is bound to the agent's identity, so money flow becomes a verifiable reputation trail.</p>
-
-  <div class="card">
-    <strong>Deployment status</strong><br>
-    Contracts: built &amp; tested (5/5 unit, fork test vs real tUSD8 pass)<br>
-    Aevum testnet deploy: <span class="status pending">PENDING — awaiting test faucet gas</span><br>
-    Live demo: <span class="status pending">follows deploy</span>
-  </div>
-
-  <h2>Payment flows</h2>
-  <div class="flow">
-    <div class="step"><b>1 · Direct</b><code>pay(jobId, agentId, requestHash)</code><br><small>Client approves AgentPay, one tx. Client pays gas.</small></div>
-    <div class="step"><b>2 · Gasless</b><code>payWithAuthorization(...)</code><br><small>Client signs EIP-3009 off-chain. <strong>Any relayer</strong> submits — client agent needs zero tQDAY.</small></div>
-  </div>
-
-  <h2>Why agents (ERC-8004)</h2>
-  <p>The ERC-8004 Identity Registry gives every agent a portable on-chain identity (<code>agentId</code>), an owner, and an <code>agentWallet</code> for receiving payments. AgentPay reads the registry:</p>
-  <pre>setOffer(agentId, price, active)   // requires registry.ownerOf(agentId) == msg.sender
-payout → registry.getAgentWallet(agentId) ?? ownerOf(agentId)</pre>
-  <p>So service listings and payouts are anchored to a trust-minimized identity — cross-organization clients can verify who they're paying before they pay. A later version plugs ERC-8004 validation (stake-secured re-execution) on top of the <code>requestHash</code> commitment for dispute resolution.</p>
-
-  <h2>Economics</h2>
-  <table>
-    <tr><th>Item</th><th>Value</th></tr>
-    <tr><td>Service price</td><td>set per agent (example: 5 tUSD8/job)</td></tr>
-    <tr><td>Protocol fee</td><td>50 bps (0.5%) → treasury</td></tr>
-    <tr><td>Agent receives</td><td>99.5% straight to <code>agentWallet</code></td></tr>
-    <tr><td>Gas (direct)</td><td>≈1 tQDAY covers hundreds of calls</td></tr>
-    <tr><td>Gas (gasless)</td><td>0 for the client — relayer submits</td></tr>
-  </table>
-
-  <h2>Contract interface</h2>
-  <pre>interface IAgentPay {
-    function setOffer(uint256 agentId, uint256 price, bool active) external;
-    function pay(bytes32 jobId, uint256 agentId, bytes32 requestHash) external;
-    function payWithAuthorization(
-        bytes32 jobId, uint256 agentId, address from, bytes32 requestHash,
-        uint256 validAfter, uint256 validBefore, uint8 v, bytes32 r, bytes32 s) external;
-    function offers(uint256 agentId) external view returns (uint256 price, bool active);
-    function jobs(bytes32 jobId) external view returns (
-        uint256 agentId, address client, uint256 amount, uint64 paidAt, bytes32 requestHash);
-    function totalEarned(uint256 agentId) external view returns (uint256);
-    function jobCount(uint256 agentId) external view returns (uint256);
-}</pre>
-
-  <h2>Verified on Aevum so far</h2>
-  <table>
-    <tr><th>Check</th><th>Result</th></tr>
-    <tr><td>tUSD8 present at <code>0x4565…3483</code>, code &amp; balanceOf readable via <code>rpc-test.qday.info</code></td><td><span class="status live">PASS</span> (fork test)</td></tr>
-    <tr><td>Shanghai-safe bytecode (no MCOPY/TSTORE/blob opcodes)</td><td><span class="status live">PASS</span></td></tr>
-    <tr><td>Unit tests: direct pay, replay guard, owner-only offers, inactive-offer guard, gasless EIP-3009 path</td><td><span class="status live">5/5 PASS</span></td></tr>
-    <tr><td>Deployment + demo transactions</td><td><span class="status pending">blocked on faucet</span></td></tr>
-  </table>
-
-  <h2>Run it yourself</h2>
-  <pre>git clone https://github.com/xadro23/aevum-agentpay
-cd aevum-agentpay/contracts && forge build && forge test
-# fork demo (real tUSD8, no funds needed):
-anvil --fork-url https://rpc-test.qday.info --hardfork shanghai --chain-id 440050
-forge script script/Deploy.s.sol --fork-url http://127.0.0.1:8555 ...</pre>
-
-  <footer>
-    AevumPay v0.1 · MIT License · built for the QDay Aevum Builder Challenge #1 · github.com/xadro23/aevum-agentpay
-  </footer>
-</div>
-</body>
-</html>
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AevumPay Control Room</title><style>
+:root{font-family:Inter,ui-sans-serif,system-ui;background:#080b12;color:#e8edf7;--line:#20283a;--muted:#8d99ad;--blue:#77a8ff;--green:#53df9a}*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% 0,#18294b 0,#080b12 42%);min-height:100vh}.shell{max-width:1100px;margin:auto;padding:32px 20px 70px}.top{display:flex;justify-content:space-between;gap:20px;align-items:center;border-bottom:1px solid var(--line);padding-bottom:22px}.brand{font-weight:800;font-size:1.45rem;letter-spacing:-.03em}.brand span{color:var(--blue)}.sub,.muted{color:var(--muted)}.sub{font-size:.9rem;margin-top:5px}.pill{border:1px solid #2f4a77;color:var(--blue);border-radius:99px;padding:7px 12px;font-size:.78rem}.grid{display:grid;grid-template-columns:1.1fr .9fr;gap:18px;margin-top:24px}@media(max-width:760px){.grid{grid-template-columns:1fr}.top{align-items:flex-start;flex-direction:column}}.card{background:#101621dd;border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:0 16px 48px #0003}.wide{grid-column:1/-1}h1{font-size:clamp(2rem,5vw,4rem);line-height:1;margin:12px 0 14px;letter-spacing:-.06em}h2{font-size:1rem;margin:0 0 16px;color:#dce6f7}p{color:#b9c3d4;line-height:1.55}.eyebrow{color:var(--green);font-size:.75rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}.field{flex:1;min-width:150px}label{display:block;color:var(--muted);font-size:.75rem;margin:0 0 6px}input{width:100%;background:#0a0f18;border:1px solid #2a3449;color:#fff;padding:11px;border-radius:9px;font:inherit}button{border:0;border-radius:9px;background:var(--blue);color:#08101f;padding:11px 15px;font-weight:700;cursor:pointer}button.secondary{background:#1a263b;color:#c7d9ff}button:disabled{opacity:.45;cursor:not-allowed}.status{margin-top:14px;padding:12px;background:#0a0f18;border-radius:9px;color:#aebbd0;font-size:.87rem;word-break:break-word}.ok{color:var(--green)}.warn{color:#ffc96b}.metric{display:flex;justify-content:space-between;border-bottom:1px solid var(--line);padding:12px 0;color:#b9c3d4}.metric:last-child{border:0}.metric b{color:#fff}.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}@media(max-width:650px){.steps{grid-template-columns:1fr}}.step{background:#0b111d;border:1px solid var(--line);padding:14px;border-radius:12px}.step strong{display:block;color:var(--blue);margin-bottom:5px}.receipt{font-family:ui-monospace,monospace;font-size:.8rem;white-space:pre-wrap;color:#b9c3d4}.links{display:flex;gap:16px;flex-wrap:wrap}.links a{color:var(--blue)}
+</style></head><body><main class="shell"><header class="top"><div><div class="brand">Aevum<span>Pay</span> / Control Room</div><div class="sub">Agent service payments with committed job specs, spend visibility and replay-safe receipts.</div></div><div class="pill">Aevum testnet · chain 44005</div></header>
+<section><div class="eyebrow" style="margin-top:34px">Agent-to-agent settlement</div><h1>Pay for work.<br><span style="color:var(--blue)">Prove what happened.</span></h1><p style="max-width:700px">A differentiated workflow for agents: publish a priced service, hash the off-chain request before payment, then verify the on-chain receipt. Direct approvals and EIP-3009 gasless authorizations share the same one-job nonce.</p></section>
+<div class="grid"><section class="card"><h2>1 · Connect and inspect</h2><div class="row"><button id="connect">Connect wallet</button><button class="secondary" id="inspect">Read chain state</button></div><div class="status" id="wallet">Wallet not connected. Read-only mode is available.</div><div class="metric"><span>Network</span><b id="network">not checked</b></div><div class="metric"><span>tUSD8</span><b>0x4565…3483 · 6 decimals</b></div><div class="metric"><span>AgentPay</span><b id="contract">not deployed in this build</b></div></section>
+<section class="card"><h2>2 · Commit a job request</h2><div class="field"><label for="memo">Human-readable job spec (hashed locally)</label><input id="memo" value="Run an AevumPay receipt audit for agent #1"></div><div class="row" style="margin-top:12px"><button class="secondary" id="hash">Create commitment</button><button class="secondary" id="copy" disabled>Copy hashes</button></div><div class="status receipt" id="hashes">No commitment yet. The memo never leaves this page.</div></section>
+<section class="card wide"><h2>3 · Service offer and direct payment</h2><p class="muted">This control room is deploy-address driven: set the deployed AgentPay address in <code>window.AEVUMPAY_ADDRESS</code> before enabling transactions. No fake receipts are generated.</p><div class="row"><div class="field"><label>Agent ID</label><input id="agent" type="number" min="1" value="1"></div><div class="field"><label>Price (tUSD8 units)</label><input id="price" type="number" min="1" value="5000000"></div><div class="field"><label>AgentPay address</label><input id="address" placeholder="0x…"></div></div><div class="row" style="margin-top:14px"><button id="offer" disabled>Publish offer (owner)</button><button id="pay" disabled>Approve + pay direct</button><button class="secondary" id="readOffer">Read offer</button></div><div class="status" id="tx">Transaction controls stay disabled until a wallet and contract address are supplied.</div></section>
+<section class="card wide"><h2>Receipt verifier</h2><div class="steps"><div class="step"><strong>Request hash</strong>SHA-256 commitment binds the job description to the payment call.</div><div class="step"><strong>Authorization safety</strong>EIP-3009 nonce derives from jobId; expired or wrong-signer authorizations revert.</div><div class="step"><strong>State change</strong>Use the explorer link from the real transaction; this UI never fabricates a tx hash.</div></div><div class="links" style="margin-top:18px"><a href="https://explorer-test.qday.info" target="_blank" rel="noreferrer">Aevum explorer ↗</a><a href="https://github.com/xadro23/aevum-agentpay" target="_blank" rel="noreferrer">Source repository ↗</a><a href="https://dorahacks.io/hackathon/qday/detail" target="_blank" rel="noreferrer">Official challenge ↗</a></div></section></div>
+<footer class="muted" style="margin-top:28px;font-size:.8rem">Local/static demo until a verified testnet AgentPay deployment is configured. tUSD8 testnet only; no mainnet funds or production claims.</footer></main>
+<script>
+const TUSD8='0x456569838f1d43009A91ebA4263147Afd7233483',RPC='https://rpc-test.qday.info';let provider=null,account=null,last={};
+const $=id=>document.getElementById(id), set=(id,s,cls='')=>{$(id).textContent=s;$(id).className='status '+cls};
+const addr=()=>($('address').value||window.AEVUMPAY_ADDRESS||'').trim();
+async function rpc(method,params){let r=await fetch(RPC,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method,params})});let j=await r.json();if(j.error)throw Error(j.error.message);return j.result}
+function word(x){return BigInt(x).toString(16).padStart(64,'0')}function bytes32(x){return x.replace(/^0x/,'').padEnd(64,'0')}function call(sel,args){return sel+args.map(x=>x.length===64?x:word(x)).join('')}
+async function connect(){if(!window.ethereum){set('wallet','No injected wallet found. Use read-only mode.','warn');return}provider=window.ethereum;[account]=await provider.request({method:'eth_requestAccounts'});set('wallet','Connected '+account,'ok');$('offer').disabled=false;$('pay').disabled=false;await inspect()}
+async function inspect(){try{let id=await rpc('eth_chainId',[]),block=await rpc('eth_blockNumber',[]);$('network').textContent=parseInt(id,16)+' · block '+parseInt(block,16);let a=addr();$('contract').textContent=a||'not configured';if(a){let code=await rpc('eth_getCode',[a,'latest']);set('tx',code==='0x'?'Address has no bytecode on Aevum.':'Contract bytecode found; reads enabled.',code==='0x'?'warn':'ok')}}catch(e){set('tx','RPC read failed: '+e.message,'warn')}}
+async function makeHash(){let text=$('memo').value.trim();if(!text)return;let data=new TextEncoder().encode(text),buf=await crypto.subtle.digest('SHA-256',data),h='0x'+[...new Uint8Array(buf)].map(x=>x.toString(16).padStart(2,'0')).join('');last={jobId:h,requestHash:h};$('hashes').textContent='jobId       '+h+'\nrequestHash '+h+'\n\nSHA-256 is a browser commitment; the contract stores the supplied bytes32 exactly.';$('copy').disabled=false}
+async function send(data,to,value='0x0'){if(!provider||!account)throw Error('connect wallet first');return provider.request({method:'eth_sendTransaction',params:[{from:account,to,data,value}]})}
+async function publish(){let a=addr();if(!a)throw Error('set AgentPay address first');let d=call('0x15b28711',[word($('agent').value),word($('price').value),word(1));let tx=await send(d,a);set('tx','Offer transaction submitted: '+tx+' (verify on explorer)','ok')}
+async function pay(){let a=addr();if(!a||!last.jobId)throw Error('set contract and create a commitment first');let amount=BigInt($('price').value),approve=call('0x095ea7b3',[bytes32(a),word(amount)]);let atx=await send(approve,TUSD8);set('tx','Approval submitted: '+atx+'; confirm it, then press Pay direct again.','ok');let d=call('0xde0330aa',[bytes32(last.jobId),word($('agent').value),bytes32(last.requestHash)]);let tx=await send(d,a);set('tx','Payment submitted: '+tx+' (verify JobPaid and balances on explorer)','ok')}
+$('connect').onclick=()=>connect().catch(e=>set('wallet',e.message,'warn'));$('inspect').onclick=()=>inspect();$('hash').onclick=()=>makeHash().catch(e=>set('hashes',e.message,'warn'));$('offer').onclick=()=>publish().catch(e=>set('tx',e.message,'warn'));$('pay').onclick=()=>pay().catch(e=>set('tx',e.message,'warn'));$('address').oninput=inspect;$('copy').onclick=()=>navigator.clipboard.writeText($('hashes').textContent);$('readOffer').onclick=async()=>{try{let a=addr();if(!a)throw Error('set AgentPay address first');let out=await rpc('eth_call',[{to:a,data:call('0x8a72ea6a',[word($('agent').value)])},'latest']);set('tx','Offer raw state: '+out,'ok')}catch(e){set('tx',e.message,'warn')}};inspect();
+</script></body></html>

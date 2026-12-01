@@ -30,9 +30,11 @@ Client signs EIP-3009 ── relayer ─► payWithAuthorization  │
 
 ## Status
 
-- Contracts built + **5/5 unit tests pass** + fork test against real tUSD8 passes
-- **Deploy pending**: Aevum faucet requires holding ≥0.0001 ETH on Ethereum mainnet (anti-abuse); deployment to Aevum testnet happens as soon as test gas arrives
-- Web demo app: `web/` (Next.js from the starter-kit pattern) — setup checker, agent registration, offer listing, direct + gasless payment flows, receipts feed
+- Contracts built; **7/7 unit tests pass**. Full fork run against the live Aevum RPC: **8/8 pass** (unit tests plus a real tUSD8 contract readability check).
+- Live RPC confirms chain 44005 and tUSD8 at `0x456569838f1d43009A91ebA4263147Afd7233483` (name `tUSD8`, 6 decimals).
+- **No AgentPay testnet deployment, app transaction, or payment receipt exists.** The existing burner `0x183471Dc171bdF8cd582c0F620CC16CD943E8892` has 0 tQDAY and the public faucet eligibility endpoint returned `eligible:false`. No mainnet funds were used or requested.
+- `web/public/index.html` is a responsive local control room with wallet/chain reads, local request hashing, offer publishing and direct payment controls; writes require a configured contract deployment. It does not fabricate transactions or success claims. It is not a hosted live demo, and no video is recorded.
+- Registry is a minimal prototype, not canonical ERC-8004. See `STATE_SUBMISSION.md` for accurate remaining requirements and blocker.
 
 ## Layout
 
@@ -48,11 +50,12 @@ web/                       demo app
 
 ## Commands
 
-```shell
-cd contracts && forge build && forge test
-forge test --match-path 'test/Fork.t.sol' --fork-url https://rpc-test.qday.info
-make -C ~/aevum-starter-kit fork   # local Aevum copy for demos
 ```
+cd contracts && forge build && forge test --match-contract AgentPayTest
+forge test --fork-url https://rpc-test.qday.info
+```
+
+This project has no Next.js dependency: `web/public/index.html` is a static standalone UI. Serve it locally with any static HTTP server; browser writes require an injected wallet and a real deployed address.
 
 ## License
 
